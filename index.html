@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TÌM &amp; DỰNG ẢNH THUỐC PRO — IDECO</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💊</text></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;box-sizing:border-box}
+  body{margin:0;background:#F6F7F9;-webkit-font-smoothing:antialiased}
+  #root{min-height:100vh}
+  .inp{width:100%;padding:.85rem 1rem;background:#fff;border:1px solid #e2e8f0;border-radius:.9rem;font-size:.85rem;font-weight:500;outline:none;transition:.15s}
+  .inp:focus{border-color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.10)}
+  .lbl{display:block;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;color:#64748b;margin-bottom:.5rem}
+  .hint{font-size:10px;color:#94a3b8;font-weight:600;margin-top:.4rem}
+  .btn-main,.btn-dark,.btn-soft,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border-radius:.85rem;font-weight:900;font-size:11px;letter-spacing:.03em;padding:.7rem .9rem;transition:.15s;white-space:nowrap;cursor:pointer;border:none;text-decoration:none}
+  .btn-main{background:#dc2626;color:#fff;box-shadow:0 8px 18px -8px rgba(220,38,38,.7)}
+  .btn-main:hover{background:#b91c1c}
+  .btn-dark{background:#0f172a;color:#fff}
+  .btn-dark:hover{background:#000}
+  .btn-soft{background:#eef2f7;color:#475569}
+  .btn-soft:hover{background:#e2e8f0}
+  .btn-ghost{background:transparent;color:#94a3b8;font-size:10px;padding:.35rem}
+  .btn-ghost:hover{color:#dc2626}
+  .btn-main:disabled,.btn-dark:disabled,.btn-soft:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+  .btn-icon{padding:.6rem;border-radius:.8rem;color:#64748b;background:#f1f5f9;transition:.15s;border:none;cursor:pointer}
+  .btn-icon:hover{background:#e2e8f0;color:#0f172a}
+  .spin{width:34px;height:34px;border:3px solid #fee2e2;border-top-color:#dc2626;border-radius:50%;animation:sp .8s linear infinite}
+  .spin-sm{width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .anim-in{animation:ai .25s ease-out}
+  @keyframes ai{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .scroll-thin::-webkit-scrollbar{height:5px}
+  .scroll-thin::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:9px}
+  .line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .boot{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:14px;padding:24px}
+  .boot-bar{width:220px;height:4px;background:#fee2e2;border-radius:9px;overflow:hidden}
+  .boot-bar>div{height:100%;width:0;background:#dc2626;transition:width .4s}
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="boot">
+    <div class="spin"></div>
+    <div style="font-weight:900;letter-spacing:.25em;font-size:11px;color:#dc2626">TÌM &amp; DỰNG ẢNH THUỐC PRO</div>
+    <div class="boot-bar"><div id="boot-bar"></div></div>
+    <div id="boot-status" style="font-size:11px;color:#94a3b8;font-weight:700">Đang chuẩn bị…</div>
+  </div>
+</div>
+
+<script>
+/* ================= MED IMAGE ENGINE v2 ================= */
+const MIE = (function () {
+  'use strict';
+
+  /* =====================================================================
+     ||  CẤU HÌNH API — SỬA TRỰC TIẾP TẠI ĐÂY (nhúng sẵn trong code)      ||
+     ===================================================================== */
+  const BUILTIN_GEMINI_KEYS = [
+    ''            // <-- DÁN GEMINI API KEY VÀO GIỮA 2 DẤU NHÁY (lấy free: aistudio.google.com/apikey)
+                  // Có thể thêm nhiều key, mỗi key một dòng: 'AIza...', 'AIza...'
+  ].filter(Boolean);
+
+  const BUILTIN_REMOVEBG_KEYS = [
+    'CUknurcdH3sadfqzgf2BZz4b'
+  ].filter(Boolean);
+
+  // --- API TÌM ẢNH CHÍNH XÁC (khuyến nghị dùng ít nhất 1 trong 2) ---
+  const BUILTIN_SERPER_KEY = 'f447b6cd42200e445d7fe679b4efcdfeb96660f9';        // <-- serper.dev  (2.500 lượt free, chỉ cần 1 key)
+  const BUILTIN_GOOGLE_CSE_KEY = '';    // <-- console.cloud.google.com  (100 lượt/ngày free)
+  const BUILTIN_GOOGLE_CSE_CX = '';     // <-- programmablesearchengine.google.com (ID công cụ tìm kiếm)
+  /* ===================================================================== */
+
+  /* ---------- CONFIG ---------- */
+  const DEFAULTS = {
+    geminiKeys: BUILTIN_GEMINI_KEYS.slice(),
+    removeBgKeys: BUILTIN_REMOVEBG_KEYS.slice(),
+    serperKey: BUILTIN_SERPER_KEY,
+    cseKey: BUILTIN_GOOGLE_CSE_KEY,
+    cseCx: BUILTIN_GOOGLE_CSE_CX,
+    autoSearch: true,
+    strict: true,
+    bgColor: 'white',           // 'white' | 'transparent'
+    useGemini: true,
+    sources: { bing: true, ddg: true, google: true, longchau: true, commons: true, gemini: true },
+    minSize: 150,
+    perMedicine: 12,
+    concurrency: 4
+  };
+
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  };
+
+  let CFG = Object.assign({}, DEFAULTS, LS.get('mie.cfg', {}));
+  CFG.sources = Object.assign({}, DEFAULTS.sources, CFG.sources || {});
+  // Hợp nhất key nhúng sẵn trong code với key người dùng lưu trong máy
+  const uniq = a => Array.from(new Set((a || []).map(x => String(x || '').trim()).filter(Boolean)));
+  CFG.geminiKeys = uniq(BUILTIN_GEMINI_KEYS.concat(CFG.geminiKeys || []));
+  CFG.removeBgKeys = uniq(BUILTIN_REMOVEBG_KEYS.concat(CFG.removeBgKeys || []));
+  CFG.serperKey = (CFG.serperKey || BUILTIN_SERPER_KEY || '').trim();
+  CFG.cseKey = (CFG.cseKey || BUILTIN_GOOGLE_CSE_KEY || '').trim();
+  CFG.cseCx = (CFG.cseCx || BUILTIN_GOOGLE_CSE_CX || '').trim();
+  if (CFG.autoSearch === undefined) CFG.autoSearch = true;
+  if (CFG.strict === undefined) CFG.strict = true;
+
+  function getCfg() { return CFG; }
+  function setCfg(patch) { CFG = Object.assign({}, CFG, patch); LS.set('mie.cfg', CFG); return CFG; }
+
+  /* ---------- TEXT UTILS ---------- */
+  function noAccent(s) {
+    return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+  }
+  function slug(s) {
+    return noAccent(String(s || '').toLowerCase()).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+  const NOISE = /\b(hop|vien|nen|goi|ong|chai|lo|tuyp|tube|box|blister|vi|vien nang|capsule|tablet|so luong|sl|dvt|thung|thuoc|nha thuoc|combo|set)\b/gi;
+  const STOP = new Set(['va','cua','cho','the','with','for','and','the','plus']);
+
+  /** Rút gọn tên thuốc thành từ khoá tìm kiếm sạch */
+  function cleanName(raw) {
+    let s = String(raw || '').trim();
+    s = s.replace(/\([^)]*\)/g, ' ');
+    s = s.replace(/\b\d+\s*(mg|mcg|g|ml|iu|ui|%)\b/gi, ' ');
+    s = s.replace(/\b\d+\s*[x*]\s*\d+\b/gi, ' ');
+    s = noAccent(s).replace(NOISE, ' ');
+    s = s.replace(/[^A-Za-z0-9\-\+\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    const parts = s.split(' ').filter(w => w.length > 1 && !/^\d+$/.test(w) && !STOP.has(w.toLowerCase()));
+    return parts.slice(0, 4).join(' ') || String(raw || '').trim();
+  }
+
+  /** Token nhận dạng thương hiệu — dùng để loại ảnh sai thuốc */
+  function brandTokens(raw) {
+    const c = cleanName(raw).toLowerCase();
+    const words = c.split(' ').filter(w => w.length >= 3 && !STOP.has(w));
+    const strength = (String(raw).match(/\b(\d{2,4})\s*(mg|mcg|ml|iu)\b/i) || [])[1];
+    const out = { words: words.slice(0, 3), num: strength || null };
+    if (!out.words.length) out.words = [noAccent(String(raw)).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ')[0] || ''];
+    return out;
+  }
+
+  /** Mức khớp 0..1 dựa trên TIÊU ĐỀ. Không trùng từ tên nào -> 0 (loại). */
+  function relevance(title, T) {
+    const t = noAccent(String(title || '')).toLowerCase();
+    if (!t || !T.words.length) return 0;
+    let hit = 0;
+    T.words.forEach(k => { if (k && t.indexOf(k) >= 0) hit++; });
+    if (!hit) return 0;
+    let r = hit / T.words.length;
+    if (T.num && t.indexOf(T.num) >= 0) r = Math.min(1, r + 0.2);
+    return r;
+  }
+
+  /** Bộ truy vấn đa dạng => tăng tỉ lệ trúng ảnh bao bì */
+  function buildQueries(raw) {
+    const core = cleanName(raw);
+    const orig = String(raw || '').trim().replace(/\s+/g, ' ');
+    return [
+      { q: core + ' thuốc hộp', src: 'vn' },
+      { q: orig + ' nhà thuốc', src: 'vn2' },
+      { q: core + ' medicine box packaging', src: 'en' },
+      { q: core + ' nhathuoclongchau', src: 'lc' }
+    ];
+  }
+
+  /* ---------- PROXY POOL (đua tốc độ, 8 nguồn dự phòng) ---------- */
+  const PROXIES = [
+    { n: 'allorigins-raw', u: x => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(x) },
+    { n: 'codetabs', u: x => 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(x) },
+    { n: 'allorigins-get', u: x => 'https://api.allorigins.win/get?url=' + encodeURIComponent(x), json: 'contents' },
+    { n: 'corsproxy.io', u: x => 'https://corsproxy.io/?url=' + encodeURIComponent(x) },
+    { n: 'cors.lol', u: x => 'https://api.cors.lol/?url=' + encodeURIComponent(x) },
+    { n: 'cors.eu.org', u: x => 'https://cors.eu.org/' + x },
+    { n: 'corsfix', u: x => 'https://proxy.corsfix.com/?' + x },
+    { n: 'thingproxy', u: x => 'https://thingproxy.freeboard.io/fetch/' + x }
+  ];
+  const proxyScore = PROXIES.map(() => 0);
+  function proxyStats() { return PROXIES.map((p, i) => ({ name: p.n, score: +proxyScore[i].toFixed(1) })); }
+
+  function order() {
+    return PROXIES.map((p, i) => ({ p, i })).sort((a, b) => proxyScore[b.i] - proxyScore[a.i]);
+  }
+
+  async function viaProxy(idx, url, opt) {
+    const P = PROXIES[idx];
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), opt.timeout);
+    try {
+      const r = await fetch(P.u(url), { signal: ctl.signal, headers: { 'Accept': '*/*' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (opt.blob) {
+        const b = await r.blob();
+        if (b.size < 128) throw new Error('tiny');
+        proxyScore[idx] += 1; return b;
+      }
+      let txt = await r.text();
+      if (P.json) { try { txt = JSON.parse(txt)[P.json] || ''; } catch (e) { throw new Error('bad json'); } }
+      if (!txt || txt.length < 200) throw new Error('empty');
+      proxyScore[idx] += 1;
+      return txt;
+    } catch (e) { proxyScore[idx] -= 0.25; throw e; }
+    finally { clearTimeout(tm); }
+  }
+
+  /** Đợt 1: đua 4 proxy tốt nhất. Thất bại -> đợt 2 với 4 proxy còn lại. */
+  async function proxyFetch(url, opt) {
+    opt = opt || {};
+    opt.timeout = opt.timeout || 10000;
+    const ord = order();
+    const wave1 = ord.slice(0, 4).map(o => viaProxy(o.i, url, opt));
+    try { return await Promise.any(wave1); } catch (e) { }
+    const wave2 = ord.slice(4).map(o => viaProxy(o.i, url, opt));
+    if (!wave2.length) throw new Error('Tất cả proxy đều lỗi');
+    try { return await Promise.any(wave2); }
+    catch (e) { throw new Error('Tất cả proxy đều lỗi (mạng chặn?)'); }
+  }
+
+  /* ---------- URL HELPERS ---------- */
+  function unescapeUrl(u) {
+    return String(u || '')
+      .replace(/\\u003d/gi, '=').replace(/\\u0026/gi, '&').replace(/\\u002f/gi, '/')
+      .replace(/&amp;/g, '&').replace(/\\\//g, '/').replace(/\\"/g, '"').trim();
+  }
+  const BAD = /(favicon|sprite|logo\.|\.svg|placeholder|blank|thumb_1|icon)/i;
+  function okUrl(u) {
+    return /^https?:\/\//i.test(u) && !BAD.test(u) && u.length < 1200;
+  }
+  const GOOD_DOMAINS = /(nhathuoclongchau|longchau|pharmacity|nhathuocankhang|ankhang|medigoapp|medigo|trungsonpharma|guardian|dieutri|thuocbietduoc|nhathuc|nhathuoc|benhvien|vinmec|tudu|hellobacsi|youmed|medlatec|drug|pharma|hasan|imexpharm|dhgpharma|traphaco|stada|sanofi|pfizer|gsk|abbott|bayer|novartis|walgreens|cvs|walmart|boots|apotheke|wikimedia|medicm|chothuoc|thuocsi|edoctor)/i;
+
+  function score(c) {
+    let s = Math.min(c.w, c.h) + Math.sqrt(c.w * c.h) * 0.5;
+    if (GOOD_DOMAINS.test(c.url)) s += 700;
+    const ar = c.w / c.h;
+    if (ar > 0.6 && ar < 1.7) s += 250;         // ưu tiên ảnh vuông kiểu packshot
+    if (/\.png($|\?)/i.test(c.url)) s += 120;    // png thường đã tách nền
+    if (c.w > 1800 || c.h > 1800) s -= 200;      // ảnh quá lớn tải chậm
+    return s;
+  }
+
+  /* ---------- VALIDATE (tải thử ảnh, lấy kích thước) ---------- */
+  function probe(url, timeout) {
+    return new Promise(res => {
+      const im = new Image();
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; im.src = ''; res(null); } }, timeout || 7000);
+      im.onload = () => { done = true; clearTimeout(t); res({ url: url, w: im.naturalWidth, h: im.naturalHeight }); };
+      im.onerror = () => { done = true; clearTimeout(t); res(null); };
+      im.referrerPolicy = 'no-referrer';   // KHÔNG dùng crossOrigin: sẽ chặn hầu hết ảnh
+      im.src = url;
+    });
+  }
+
+  async function pool(items, n, fn) {
+    const out = [];
+    let i = 0;
+    const workers = new Array(Math.min(n, items.length || 1)).fill(0).map(async () => {
+      while (i < items.length) { const k = i++; out[k] = await fn(items[k], k); }
+    });
+    await Promise.all(workers);
+    return out;
+  }
+
+  /* ---------- NGUỒN ẢNH ---------- */
+  function parseBing(html) {
+    const out = [];
+    let m;
+    const r1 = /murl&quot;:&quot;(.*?)&quot;/g;
+    while ((m = r1.exec(html))) out.push(unescapeUrl(m[1]));
+    if (out.length < 5) { const r2 = /"murl":"(.*?)"/g; while ((m = r2.exec(html))) out.push(unescapeUrl(m[1])); }
+    if (out.length < 5) { const r3 = /(https:\/\/tse\d\.mm\.bing\.net\/th\?id=[^\s"'&]+)/g; while ((m = r3.exec(html))) out.push(unescapeUrl(m[1])); }
+    return out;
+  }
+
+  async function srcBing(q) {
+    // endpoint async nhẹ hơn -> nhanh hơn, ít bị chặn hơn
+    let html;
+    try {
+      html = await proxyFetch('https://www.bing.com/images/async?q=' + encodeURIComponent(q) + '&first=1&count=35&mmasync=1');
+      const a = parseBing(html);
+      if (a.length) return a;
+    } catch (e) { }
+    html = await proxyFetch('https://www.bing.com/images/search?q=' + encodeURIComponent(q) + '&form=HDRSC2&first=1&count=35');
+    return parseBing(html);
+  }
+
+  async function srcDDG(q) {
+    const page = await proxyFetch('https://duckduckgo.com/?q=' + encodeURIComponent(q) + '&iax=images&ia=images');
+    const vqd = (page.match(/vqd=["']?([\d-]+)["']?/) || [])[1];
+    if (!vqd) throw new Error('no vqd');
+    const api = 'https://duckduckgo.com/i.js?l=vn-vi&o=json&q=' + encodeURIComponent(q) + '&vqd=' + vqd + '&f=,,,&p=1';
+    const raw = await proxyFetch(api);
+    const data = JSON.parse(raw);
+    return (data.results || []).map(r => r.image || r.thumbnail).filter(Boolean);
+  }
+
+  async function srcGoogle(q) {
+    let html;
+    try { html = await proxyFetch('https://www.google.com/search?q=' + encodeURIComponent(q) + '&udm=2&hl=vi'); }
+    catch (e) { html = await proxyFetch('https://www.google.com/search?q=' + encodeURIComponent(q) + '&tbm=isch&hl=vi&safe=off'); }
+    const out = [];
+    let m;
+    const re = /\["(https?:\/\/[^"\]]+?\.(?:jpg|jpeg|png|webp)[^"\]]*)",(\d+),(\d+)\]/g;
+    while ((m = re.exec(html))) out.push(unescapeUrl(m[1]));
+    if (out.length < 4) {
+      const re2 = /"(https?:\/\/[^"]+?\.(?:jpg|jpeg|png))"/g;
+      while ((m = re2.exec(html))) out.push(unescapeUrl(m[1]));
+    }
+    return out;
+  }
+
+  async function srcLongChau(q) {
+    const html = await proxyFetch('https://nhathuoclongchau.com.vn/tim-kiem?s=' + encodeURIComponent(q));
+    const out = [];
+    const re = /https:\/\/cdn\.nhathuoclongchau\.com\.vn\/[^\s"'\\)]+?\.(?:jpg|jpeg|png|webp)/gi;
+    let m; while ((m = re.exec(html))) out.push(unescapeUrl(m[0]));
+    return out;
+  }
+
+  async function srcCommons(q) {
+    const api = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' +
+      encodeURIComponent(q) + '&gsrlimit=10&gsrnamespace=6&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*';
+    const r = await fetch(api);
+    const d = await r.json();
+    return Object.values((d.query && d.query.pages) || {})
+      .map(p => p.imageinfo && p.imageinfo[0] && (p.imageinfo[0].thumburl || p.imageinfo[0].url))
+      .filter(Boolean);
+  }
+
+  /* ---------- NGUỒN API CHÍNH THỨC (chính xác, không cần proxy) ---------- */
+
+  /** Serper.dev — Google Images API. 1 key, 2500 lượt free. */
+  async function srcSerper(q) {
+    const key = (CFG.serperKey || '').trim();
+    if (!key) throw new Error('chưa có key');
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch('https://google.serper.dev/images', {
+        method: 'POST',
+        headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: q, gl: 'vn', hl: 'vi', num: 20 }),
+        signal: ctl.signal
+      });
+      if (!r.ok) throw new Error('Serper HTTP ' + r.status + (r.status === 403 ? ' (key sai/hết lượt)' : ''));
+      const j = await r.json();
+      return (j.images || []).map(x => ({
+        url: x.imageUrl, w: x.imageWidth || 0, h: x.imageHeight || 0,
+        title: (x.title || '') + ' ' + (x.source || '') + ' ' + (x.link || '')
+      })).filter(x => x.url);
+    } finally { clearTimeout(tm); }
+  }
+
+  /** Google Programmable Search — searchType=image. 100 lượt/ngày free. */
+  async function srcCSE(q) {
+    const key = (CFG.cseKey || '').trim(), cx = (CFG.cseCx || '').trim();
+    if (!key || !cx) throw new Error('chưa có key/cx');
+    const u = 'https://www.googleapis.com/customsearch/v1?key=' + encodeURIComponent(key) +
+      '&cx=' + encodeURIComponent(cx) + '&q=' + encodeURIComponent(q) +
+      '&searchType=image&num=10&safe=off&gl=vn&hl=vi';
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(u, { signal: ctl.signal });
+      const j = await r.json();
+      if (!r.ok) throw new Error((j.error && j.error.message) || ('CSE HTTP ' + r.status));
+      return (j.items || []).map(x => ({
+        url: x.link, w: (x.image && x.image.width) || 0, h: (x.image && x.image.height) || 0,
+        title: (x.title || '') + ' ' + (x.snippet || '') + ' ' + ((x.image && x.image.contextLink) || '')
+      })).filter(x => x.url);
+    } finally { clearTimeout(tm); }
+  }
+
+  /* ---------- GEMINI ---------- */
+  function pickGeminiKey() {
+    const ks = (CFG.geminiKeys || []).filter(Boolean);
+    if (!ks.length) return null;
+    const i = (LS.get('mie.gk', 0) + 1) % ks.length;
+    LS.set('mie.gk', i);
+    return ks[i];
+  }
+
+  async function geminiCall(prompt, useSearch) {
+    const key = pickGeminiKey();
+    if (!key) throw new Error('Chưa có Gemini API Key');
+    const body = {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.1, maxOutputTokens: 1024 }
+    };
+    if (useSearch) body.tools = [{ google_search: {} }];
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 22000);
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + key, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body), signal: ctl.signal
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error((j.error && j.error.message) || ('Gemini HTTP ' + r.status));
+      const cand = (j.candidates || [])[0];
+      const txt = ((cand && cand.content && cand.content.parts) || []).map(p => p.text || '').join('\n');
+      return { text: txt, raw: j };
+    } finally { clearTimeout(t); }
+  }
+
+  /** Gemini gợi ý từ khoá thông minh (chạy song song, không chặn) */
+  async function geminiQueries(name) {
+    const p = 'Bạn là chuyên gia dược. Với dòng dữ liệu: "' + name +
+      '"\nHãy xác định TÊN BIỆT DƯỢC (brand) và HOẠT CHẤT (generic).' +
+      '\nTrả về DUY NHẤT JSON, không markdown: {"brand":"...","generic":"...","queries":["3 truy vấn tìm ảnh hộp thuốc tốt nhất"]}';
+    const r = await geminiCall(p, false);
+    const m = r.text.replace(/```json|```/g, '').match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('no json');
+    const o = JSON.parse(m[0]);
+    return (o.queries || []).concat(o.brand ? [o.brand + ' hộp'] : []).filter(Boolean).slice(0, 3);
+  }
+
+  /** Gemini tìm link ảnh trực tiếp (fallback) */
+  async function srcGemini(name) {
+    const p = 'Tìm URL ảnh trực tiếp (.jpg/.jpeg/.png/.webp) của bao bì sản phẩm thuốc: "' + name +
+      '".\nƯu tiên nhà thuốc Long Châu, Pharmacity, An Khang, trang nhà sản xuất, Wikimedia.' +
+      '\nCHỈ in ra các URL, mỗi dòng 1 URL, tối đa 8 dòng, không giải thích, không markdown.';
+    const r = await geminiCall(p, true);
+    const out = [];
+    const re = /(https?:\/\/[^\s"'<>\)]+?\.(?:jpg|jpeg|png|webp))/gi;
+    let m; while ((m = re.exec(r.text))) out.push(unescapeUrl(m[1]));
+    return out;
+  }
+
+  /* ---------- CACHE ---------- */
+  const CACHE_TTL = 7 * 24 * 3600 * 1000;
+  function cacheGet(name) {
+    const o = LS.get('mie.c.' + slug(name), null);
+    if (!o || Date.now() - o.t > CACHE_TTL) return null;
+    return o.v;
+  }
+  function cacheSet(name, v) {
+    LS.set('mie.c.' + slug(name), { t: Date.now(), v: v.slice(0, 14) });
+  }
+  function cacheClear() {
+    Object.keys(localStorage).filter(k => k.indexOf('mie.c.') === 0).forEach(k => localStorage.removeItem(k));
+  }
+
+  /* ---------- ORCHESTRATOR (2 TẦNG) ---------- */
+  /**
+   * TẦNG 1 — API chính thức (Serper / Google CSE): chính xác, có tiêu đề để lọc đúng thuốc.
+   * TẦNG 2 — Cào qua proxy (Bing/DDG/Google/LongChau/Commons): chỉ dùng khi tầng 1 không có key
+   *          hoặc không ra kết quả.
+   */
+  async function findImages(name, opts) {
+    opts = opts || {};
+    const onPartial = opts.onPartial || function () { };
+    const onLog = opts.onLog || function () { };
+    const onDiag = opts.onDiag || function () { };
+    const S = CFG.sources;
+    const TOK = brandTokens(name);
+
+    if (!opts.noCache) {
+      const c = cacheGet(name);
+      if (c && c.length) { onPartial(c); onDiag([{ src: 'Cache', found: c.length, kept: c.length }]); return c; }
+    }
+
+    const seen = new Set();
+    const rawAll = [];
+    const good = [];
+    const diag = [];
+
+    const emit = () => { good.sort((a, b) => b.s - a.s); onPartial(good.slice(0, CFG.perMedicine)); };
+    const bump = (tag, patch) => {
+      let d = diag.find(x => x.src === tag);
+      if (!d) { d = { src: tag, found: 0, kept: 0, err: null }; diag.push(d); }
+      Object.assign(d, patch);
+      onDiag(diag.slice());
+    };
+
+    const key = u => String(u || '').split('?')[0];
+
+    /** Nhận kết quả từ API (đã có tiêu đề + kích thước) -> lọc đúng thuốc -> hiện ngay */
+    function ingestApi(items, tag) {
+      let kept = 0, dropWrong = 0, dropSmall = 0;
+      (items || []).forEach(it => {
+        const u = unescapeUrl(it.url);
+        if (!okUrl(u) || seen.has(key(u))) return;
+        seen.add(key(u));
+        const title = (it.title || '') + ' ' + (it.source || '');   // CHỈ lọc theo tiêu đề, KHÔNG theo URL
+        const rel = relevance(title, TOK);
+        const domainOk = GOOD_DOMAINS.test(u) || GOOD_DOMAINS.test(it.source || '');
+        // Loại nếu: bật lọc nghiêm ngặt, tiêu đề không khớp tên, VÀ cũng không thuộc trang dược uy tín
+        if (CFG.strict && rel === 0 && !domainOk) { dropWrong++; return; }
+        if (it.w && it.h && Math.min(it.w, it.h) < CFG.minSize) { dropSmall++; return; }
+        const base = score({ url: u, w: it.w || 500, h: it.h || 500 });
+        const c = { url: u, w: it.w || 0, h: it.h || 0, src: tag, ok: true, rel: rel, title: (it.title || '').slice(0, 60) };
+        c.s = base + rel * 2000 + (domainOk ? 1200 : 0);
+        good.push(c); kept++;
+      });
+      const notes = [];
+      if (dropWrong) notes.push(dropWrong + ' sai thuốc');
+      if (dropSmall) notes.push(dropSmall + ' quá nhỏ');
+      bump(tag, { found: (items || []).length, kept: kept, note: notes.join(', ') || null });
+      if (kept) emit();
+      return kept;
+    }
+
+    /** Nhận URL thô từ cào -> phải tải thử để xác thực */
+    async function ingestRaw(urls, tag) {
+      const fresh = [];
+      (urls || []).forEach(u0 => {
+        const u = unescapeUrl(u0);
+        if (!okUrl(u) || seen.has(key(u))) return;
+        seen.add(key(u));
+        fresh.push(u); rawAll.push({ url: u, src: tag });
+      });
+      bump(tag, { found: (urls || []).length, kept: 0 });
+      if (!fresh.length) return;
+      let kept = 0;
+      await pool(fresh.slice(0, 20), 8, async (u) => {
+        const p = await probe(u, 8000);
+        if (!p || Math.min(p.w, p.h) < CFG.minSize) return;
+        const rel = relevance(u, TOK);
+        good.push({ url: p.url, w: p.w, h: p.h, src: tag, ok: true, rel: rel, s: score(p) + rel * 900 - (rel ? 0 : 250) });
+        kept++; bump(tag, { kept: kept }); emit();
+      });
+    }
+
+    const Q = buildQueries(name);
+    const hasApi = !!((CFG.serperKey || '').trim() || ((CFG.cseKey || '').trim() && (CFG.cseCx || '').trim()));
+
+    /* ---- TẦNG 1 ---- */
+    if (hasApi) {
+      const t1 = [];
+      if ((CFG.serperKey || '').trim()) {
+        bump('Serper', { running: true });
+        t1.push(srcSerper(Q[1].q).then(r => ingestApi(r, 'Serper'))
+          .catch(e => bump('Serper', { err: e.message }))
+          .finally(() => bump('Serper', { running: false })));
+      }
+      if ((CFG.cseKey || '').trim() && (CFG.cseCx || '').trim()) {
+        bump('GoogleAPI', { running: true });
+        t1.push(srcCSE(Q[1].q).then(r => ingestApi(r, 'GoogleAPI'))
+          .catch(e => bump('GoogleAPI', { err: e.message }))
+          .finally(() => bump('GoogleAPI', { running: false })));
+      }
+      await Promise.allSettled(t1);
+
+      // chưa đủ -> thử thêm truy vấn rút gọn
+      if (good.length < 4) {
+        const t2 = [];
+        if ((CFG.serperKey || '').trim()) t2.push(srcSerper(Q[0].q).then(r => ingestApi(r, 'Serper-2')).catch(e => bump('Serper-2', { err: e.message })));
+        if ((CFG.cseKey || '').trim() && (CFG.cseCx || '').trim()) t2.push(srcCSE(Q[0].q).then(r => ingestApi(r, 'GoogleAPI-2')).catch(e => bump('GoogleAPI-2', { err: e.message })));
+        await Promise.allSettled(t2);
+      }
+      // vẫn ít -> nới lỏng: bỏ lọc nghiêm ngặt cho truy vấn tiếng Anh
+      if (good.length < 2 && CFG.strict) {
+        const old = CFG.strict; CFG.strict = false;
+        try {
+          if ((CFG.serperKey || '').trim()) await srcSerper(Q[2].q).then(r => ingestApi(r, 'Serper-EN')).catch(() => { });
+        } finally { CFG.strict = old; }
+      }
+
+      if (good.length) {
+        good.sort((a, b) => b.s - a.s);
+        const res = good.slice(0, CFG.perMedicine);
+        cacheSet(name, res);
+        onPartial(res); onDiag(diag.slice());
+        // xác thực ngầm, loại link chết
+        pool(res, 6, async c => { const p = await probe(c.url, 9000); if (p) { c.w = p.w; c.h = p.h; } else { c.dead = true; } })
+          .then(() => { const alive = res.filter(x => !x.dead); if (alive.length && alive.length !== res.length) { cacheSet(name, alive); onPartial(alive); } });
+        return res;
+      }
+      onLog('API không ra kết quả — chuyển sang chế độ cào');
+    }
+
+    /* ---- TẦNG 2 ---- */
+    const tasks = [];
+    const run = (fn, tag) => {
+      bump(tag, { running: true });
+      tasks.push(Promise.resolve().then(fn).then(u => ingestRaw(u, tag))
+        .catch(e => bump(tag, { err: (e && e.message) || String(e) }))
+        .finally(() => bump(tag, { running: false })));
+    };
+    if (S.bing) { run(() => srcBing(Q[0].q), 'Bing'); run(() => srcBing(Q[1].q), 'Bing-2'); run(() => srcBing(Q[3].q), 'Bing-LC'); }
+    if (S.ddg) run(() => srcDDG(Q[0].q), 'DuckDuckGo');
+    if (S.google) run(() => srcGoogle(Q[2].q), 'Google');
+    if (S.longchau) run(() => srcLongChau(cleanName(name)), 'LongChau');
+    if (S.commons) run(() => srcCommons(cleanName(name)), 'Commons');
+    if (S.gemini && CFG.useGemini && (CFG.geminiKeys || []).filter(Boolean).length) run(() => srcGemini(name), 'Gemini');
+
+    await Promise.allSettled(tasks);
+
+    if (!good.length && rawAll.length) {
+      const fb = rawAll.slice(0, CFG.perMedicine).map(r => ({ url: r.url, w: 0, h: 0, src: r.src, s: 0, ok: false }));
+      onPartial(fb); onDiag(diag.slice());
+      return fb;
+    }
+    good.sort((a, b) => b.s - a.s);
+    const res = good.slice(0, CFG.perMedicine);
+    if (res.length) cacheSet(name, res);
+    onPartial(res); onDiag(diag.slice());
+    return res;
+  }
+
+  /* ---------- TỰ KIỂM TRA HỆ THỐNG ---------- */
+  async function selfTest(onStep) {
+    const log = [];
+    const say = (name, ok, note) => { log.push({ name, ok, note }); onStep && onStep(log.slice()); };
+
+    // 1. proxy
+    for (let i = 0; i < PROXIES.length; i++) {
+      try {
+        const t0 = Date.now();
+        await viaProxy(i, 'https://example.com', { timeout: 9000 });
+        say('Proxy ' + PROXIES[i].n, true, (Date.now() - t0) + 'ms');
+      } catch (e) { say('Proxy ' + PROXIES[i].n, false, (e && e.message) || 'lỗi'); }
+    }
+    // 2. từng nguồn với thuốc mẫu
+    const q = 'Panadol Extra hộp thuốc';
+    const srcs = [['Bing', () => srcBing(q)], ['DuckDuckGo', () => srcDDG(q)], ['Google', () => srcGoogle(q)],
+    ['LongChau', () => srcLongChau('Panadol')], ['Commons', () => srcCommons('paracetamol')]];
+    for (const [n, f] of srcs) {
+      try { const r = await f(); say('Nguồn ' + n, r.length > 0, r.length + ' link'); }
+      catch (e) { say('Nguồn ' + n, false, (e && e.message) || 'lỗi'); }
+    }
+    // 2b. API chính thức
+    if ((CFG.serperKey || '').trim()) {
+      try { const r = await srcSerper('Panadol Extra hộp thuốc'); say('Serper API', r.length > 0, r.length + ' ảnh'); }
+      catch (e) { say('Serper API', false, e.message); }
+    } else say('Serper API', false, 'chưa có key');
+    if ((CFG.cseKey || '').trim() && (CFG.cseCx || '').trim()) {
+      try { const r = await srcCSE('Panadol Extra hộp thuốc'); say('Google CSE API', r.length > 0, r.length + ' ảnh'); }
+      catch (e) { say('Google CSE API', false, e.message); }
+    } else say('Google CSE API', false, 'chưa có key/cx');
+
+    // 3. Gemini
+    if ((CFG.geminiKeys || []).filter(Boolean).length) {
+      try { const r = await geminiCall('Trả lời đúng 1 từ: OK', false); say('Gemini API', /ok/i.test(r.text), r.text.slice(0, 40)); }
+      catch (e) { say('Gemini API', false, (e && e.message) || 'lỗi'); }
+    } else say('Gemini API', false, 'chưa có key (không bắt buộc)');
+    // 4. remove.bg
+    say('Remove.bg key', (CFG.removeBgKeys || []).filter(Boolean).length > 0,
+      (CFG.removeBgKeys || []).length + ' key');
+    return log;
+  }
+
+  /* ---------- TẢI ẢNH -> BASE64 ---------- */
+  async function toBase64(url) {
+    if (/^data:/.test(url)) return url;
+    let blob = null;
+    try {
+      const r = await fetch(url, { mode: 'cors', referrerPolicy: 'no-referrer' });
+      if (r.ok) blob = await r.blob();
+    } catch (e) { }
+    if (!blob || blob.size < 256) blob = await proxyFetch(url, { blob: true, timeout: 15000 });
+    return await new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onloadend = () => res(fr.result);
+      fr.onerror = rej;
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  /* ---------- XÓA NỀN: remove.bg ---------- */
+  async function removeBgApi(imageUrl, bgColor) {
+    const keys = (CFG.removeBgKeys || []).filter(Boolean);
+    if (!keys.length) throw new Error('Chưa cấu hình remove.bg API Key');
+    const dataUrl = await toBase64(imageUrl);
+    const b64 = dataUrl.substring(dataUrl.indexOf(',') + 1);
+
+    let lastErr = 'Không rõ lỗi';
+    for (const key of keys) {
+      const fd = new FormData();
+      fd.append('size', 'auto');
+      fd.append('image_file_b64', b64);
+      fd.append('format', 'png');
+      if ((bgColor || CFG.bgColor) === 'white') fd.append('bg_color', 'ffffff');
+      try {
+        const r = await fetch('https://api.remove.bg/v1.0/removebg', {
+          method: 'POST', headers: { 'X-Api-Key': key }, body: fd
+        });
+        if (r.ok) {
+          const blob = await r.blob();
+          return await new Promise((res, rej) => {
+            const fr = new FileReader();
+            fr.onloadend = () => res(fr.result);
+            fr.onerror = rej;
+            fr.readAsDataURL(blob);
+          });
+        }
+        const j = await r.json().catch(() => ({}));
+        lastErr = (j.errors && j.errors[0] && j.errors[0].title) || ('HTTP ' + r.status);
+        if (r.status !== 402 && r.status !== 403 && r.status !== 429) break; // lỗi khác key -> dừng
+      } catch (e) { lastErr = e.message || String(e); }
+    }
+    throw new Error(lastErr);
+  }
+
+  /* ---------- XÓA NỀN OFFLINE (dự phòng khi hết quota) ---------- */
+  async function removeBgLocal(imageUrl, bgColor, tol) {
+    tol = tol || 32;
+    const dataUrl = await toBase64(imageUrl);
+    const img = await new Promise((res, rej) => {
+      const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrl;
+    });
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    const id = ctx.getImageData(0, 0, W, H), d = id.data;
+
+    // màu nền tham chiếu = trung bình 4 góc
+    const corners = [0, (W - 1) * 4, (H - 1) * W * 4, ((H - 1) * W + W - 1) * 4];
+    let r0 = 0, g0 = 0, b0 = 0;
+    corners.forEach(i => { r0 += d[i]; g0 += d[i + 1]; b0 += d[i + 2]; });
+    r0 /= 4; g0 /= 4; b0 /= 4;
+
+    const visited = new Uint8Array(W * H);
+    const stack = [];
+    for (let x = 0; x < W; x++) { stack.push(x); stack.push((H - 1) * W + x); }
+    for (let y = 0; y < H; y++) { stack.push(y * W); stack.push(y * W + W - 1); }
+
+    while (stack.length) {
+      const p = stack.pop();
+      if (p < 0 || p >= W * H || visited[p]) continue;
+      const i = p * 4;
+      const dist = Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0);
+      if (dist > tol * 3) continue;
+      visited[p] = 1;
+      d[i + 3] = 0;
+      const x = p % W, y = (p / W) | 0;
+      if (x > 0) stack.push(p - 1);
+      if (x < W - 1) stack.push(p + 1);
+      if (y > 0) stack.push(p - W);
+      if (y < H - 1) stack.push(p + W);
+    }
+    ctx.putImageData(id, 0, 0);
+
+    if ((bgColor || CFG.bgColor) === 'white') {
+      const cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H;
+      const c2 = cv2.getContext('2d');
+      c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, W, H);
+      c2.drawImage(cv, 0, 0);
+      return cv2.toDataURL('image/png');
+    }
+    return cv.toDataURL('image/png');
+  }
+
+  /* ---------- INDEXEDDB (lưu ảnh base64) ---------- */
+  const IDB = (function () {
+    // Dự phòng: nếu trình duyệt chặn IndexedDB (chế độ ẩn danh) -> dùng bộ nhớ tạm
+    if (typeof indexedDB === 'undefined') {
+      const mem = {};
+      return {
+        get: async k => mem[k], set: async (k, v) => { mem[k] = v; }, del: async k => { delete mem[k]; },
+        all: async () => Object.assign({}, mem), clear: async () => { Object.keys(mem).forEach(k => delete mem[k]); }
+      };
+    }
+    let dbp = null;
+    function db() {
+      if (dbp) return dbp;
+      dbp = new Promise((res, rej) => {
+        const rq = indexedDB.open('mie-db', 1);
+        rq.onupgradeneeded = () => rq.result.createObjectStore('img');
+        rq.onsuccess = () => res(rq.result);
+        rq.onerror = () => rej(rq.error);
+      });
+      return dbp;
+    }
+    async function tx(mode, fn) {
+      const d = await db();
+      return new Promise((res, rej) => {
+        const t = d.transaction('img', mode);
+        const s = t.objectStore('img');
+        const r = fn(s);
+        t.oncomplete = () => res(r && r.result);
+        t.onerror = () => rej(t.error);
+      });
+    }
+    return {
+      get: k => tx('readonly', s => s.get(k)).catch(() => null),
+      set: (k, v) => tx('readwrite', s => s.put(v, k)).catch(() => null),
+      del: k => tx('readwrite', s => s.delete(k)).catch(() => null),
+      all: async () => {
+        const d = await db();
+        return new Promise(res => {
+          const out = {};
+          const t = d.transaction('img', 'readonly');
+          const s = t.objectStore('img');
+          const rq = s.openCursor();
+          rq.onsuccess = e => {
+            const c = e.target.result;
+            if (c) { out[c.key] = c.value; c.continue(); } else res(out);
+          };
+          rq.onerror = () => res(out);
+        });
+      },
+      clear: () => tx('readwrite', s => s.clear()).catch(() => null)
+    };
+  })();
+
+  return {
+    cfg: getCfg, setCfg, DEFAULTS,
+    cleanName, slug, noAccent, buildQueries, brandTokens, relevance,
+    findImages, probe, pool, toBase64, proxyFetch, proxyStats, selfTest,
+    removeBgApi, removeBgLocal, cacheClear, IDB
+  };
+})();
+window.MIE = MIE;
+
+window.__APP = function () {
+  const {
+    useState,
+    useEffect,
+    useRef,
+    useCallback,
+    memo
+  } = React;
+
+  /* ---------- ICON (SVG nội tuyến - không phụ thuộc CDN) ---------- */
+  const ICONS = {
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    'check-circle-2': '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    circle: '<circle cx="12" cy="12" r="9"/>',
+    'trash-2': '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+    'alert-circle': '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
+    radar: '<path d="M19.1 4.9A10 10 0 1 0 21 12"/><path d="M12 12 19 5"/><circle cx="12" cy="12" r="2"/><path d="M16.5 7.5A6 6 0 1 0 18 12"/>',
+    eraser: '<path d="m4 16 8-8 6 6-6 6H7z"/><path d="M9 21h11"/>',
+    download: '<path d="M12 3v12M7 11l5 5 5-5M4 21h16"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    pill: '<path d="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7Z"/><path d="m8.5 8.5 7 7"/>',
+    zap: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    'list-plus': '<path d="M3 6h12M3 12h12M3 18h8M17 15v6M14 18h6"/>',
+    'file-spreadsheet': '<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M8 13h8M8 17h8M12 13v4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    'folder-down': '<path d="M4 20V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v12z"/><path d="M12 10v6M9.5 13.5 12 16l2.5-2.5"/>',
+    'file-down': '<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M12 12v5M9.5 14.5 12 17l2.5-2.5"/>',
+    'shield-check': '<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    database: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    key: '<circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 8-8 3 3-2 2-2-2-2 2-2-2"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>'
+  };
+  const I = ({
+    n,
+    s = 18,
+    c = ''
+  }) => React.createElement('svg', {
+    width: s,
+    height: s,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    className: c,
+    style: {
+      flexShrink: 0,
+      display: 'inline-block',
+      verticalAlign: 'middle'
+    },
+    dangerouslySetInnerHTML: {
+      __html: ICONS[n] || ICONS.circle
+    }
+  });
+  function refreshIcons() {}
+
+  /* ---------- TOAST ---------- */
+  let pushToast = () => {};
+  function Toasts() {
+    const [list, setList] = useState([]);
+    pushToast = (msg, type) => {
+      const id = Math.random().toString(36).slice(2);
+      setList(l => [...l, {
+        id,
+        msg,
+        type: type || 'info'
+      }]);
+      setTimeout(() => setList(l => l.filter(x => x.id !== id)), 3800);
+    };
+    return /*#__PURE__*/React.createElement("div", {
+      className: "fixed bottom-6 right-6 z-[200] flex flex-col gap-2 items-end"
+    }, list.map(t => /*#__PURE__*/React.createElement("div", {
+      key: t.id,
+      className: 'px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold text-white anim-in ' + (t.type === 'err' ? 'bg-rose-600' : t.type === 'ok' ? 'bg-emerald-600' : 'bg-slate-900')
+    }, t.msg)));
+  }
+
+  /* ---------- SETTINGS ---------- */
+  function Settings({
+    open,
+    onClose,
+    cfg,
+    onSave
+  }) {
+    const [g, setG] = useState((cfg.geminiKeys || []).join('\n'));
+    const [r, setR] = useState((cfg.removeBgKeys || []).join('\n'));
+    const [bg, setBg] = useState(cfg.bgColor);
+    const [src, setSrc] = useState(cfg.sources);
+    const [minSize, setMinSize] = useState(cfg.minSize);
+    const [serper, setSerper] = useState(cfg.serperKey || '');
+    const [cseKey, setCseKey] = useState(cfg.cseKey || '');
+    const [cseCx, setCseCx] = useState(cfg.cseCx || '');
+    const [strict, setStrict] = useState(cfg.strict !== false);
+    const [auto, setAuto] = useState(cfg.autoSearch !== false);
+    const [test, setTest] = useState(null);
+    const [testing, setTesting] = useState(false);
+    useEffect(refreshIcons);
+    if (!open) return null;
+    const runTest = async () => {
+      setTesting(true);
+      setTest([]);
+      try {
+        await MIE.selfTest(l => setTest(l));
+      } catch (e) {}
+      setTesting(false);
+    };
+    const SRC = [['bing', 'Bing Images'], ['ddg', 'DuckDuckGo'], ['google', 'Google Images'], ['longchau', 'Nhà thuốc Long Châu'], ['commons', 'Wikimedia Commons'], ['gemini', 'Gemini AI (grounding)']];
+    return /*#__PURE__*/React.createElement("div", {
+      className: "fixed inset-0 z-[150] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4",
+      onClick: onClose
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "bg-white w-full max-w-2xl rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden",
+      onClick: e => e.stopPropagation()
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "px-7 py-5 border-b flex items-center justify-between bg-slate-50"
+    }, /*#__PURE__*/React.createElement("h3", {
+      className: "text-lg font-black text-slate-800 flex items-center gap-2"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "settings"
+    }), " Cấu hình hệ thống"), /*#__PURE__*/React.createElement("button", {
+      onClick: onClose,
+      className: "text-slate-400 hover:text-slate-700"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "x",
+      s: 22
+    }))), /*#__PURE__*/React.createElement("div", {
+      className: "p-7 overflow-auto space-y-6"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "bg-amber-50 border border-amber-200 rounded-2xl p-4"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center gap-2 text-amber-700 font-black text-xs uppercase tracking-wider mb-2"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "zap",
+      s: 14
+    }), " Muốn tìm ĐÚNG ảnh? Dùng 1 trong 2 API dưới đây"), /*#__PURE__*/React.createElement("p", {
+      className: "text-[11px] text-amber-800 font-medium leading-relaxed"
+    }, "Không có key, app phải \"cào\" HTML của Bing/Google qua proxy công cộng — hay chết và ra ảnh sai thuốc. Có key thì kết quả là Google Images thật, kèm tiêu đề để lọc đúng tên thuốc. Cài 1 lần, dùng mãi.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+      className: "lbl"
+    }, "① Serper.dev API Key ", /*#__PURE__*/React.createElement("span", {
+      className: "text-emerald-600"
+    }, "— khuyên dùng, dễ nhất")), /*#__PURE__*/React.createElement("input", {
+      className: "inp font-mono text-xs",
+      value: serper,
+      onChange: e => setSerper(e.target.value),
+      placeholder: "dán key serper.dev vào đây"
+    }), /*#__PURE__*/React.createElement("p", {
+      className: "hint"
+    }, "Vào ", /*#__PURE__*/React.createElement("a", {
+      className: "text-red-600 font-bold",
+      href: "https://serper.dev",
+      target: "_blank"
+    }, "serper.dev"), " → đăng nhập Google → copy API Key. Miễn phí 2.500 lượt, không cần thẻ.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+      className: "lbl"
+    }, "② Google Programmable Search (thay thế)"), /*#__PURE__*/React.createElement("div", {
+      className: "grid grid-cols-2 gap-2"
+    }, /*#__PURE__*/React.createElement("input", {
+      className: "inp font-mono text-xs",
+      value: cseKey,
+      onChange: e => setCseKey(e.target.value),
+      placeholder: "API Key (AIza...)"
+    }), /*#__PURE__*/React.createElement("input", {
+      className: "inp font-mono text-xs",
+      value: cseCx,
+      onChange: e => setCseCx(e.target.value),
+      placeholder: "ID công cụ tìm kiếm (cx)"
+    })), /*#__PURE__*/React.createElement("p", {
+      className: "hint"
+    }, "Bước 1: ", /*#__PURE__*/React.createElement("a", {
+      className: "text-red-600 font-bold",
+      href: "https://programmablesearchengine.google.com/controlpanel/create",
+      target: "_blank"
+    }, "tạo công cụ tìm kiếm"), " — chọn \"Tìm trên toàn bộ web\", bật \"Tìm kiếm hình ảnh\" → lấy ", /*#__PURE__*/React.createElement("b", null, "ID (cx)"), ".", /*#__PURE__*/React.createElement("br", null), "Bước 2: ", /*#__PURE__*/React.createElement("a", {
+      className: "text-red-600 font-bold",
+      href: "https://console.cloud.google.com/apis/library/customsearch.googleapis.com",
+      target: "_blank"
+    }, "bật Custom Search API"), " → Thông tin xác thực → Tạo ", /*#__PURE__*/React.createElement("b", null, "khoá API"), ". Miễn phí 100 lượt/ngày.")), /*#__PURE__*/React.createElement("div", {
+      className: "grid grid-cols-2 gap-2"
+    }, /*#__PURE__*/React.createElement("button", {
+      onClick: () => setStrict(!strict),
+      className: 'flex items-center gap-2 px-4 py-3 rounded-xl text-[11px] font-bold border-2 text-left ' + (strict ? 'border-emerald-400 bg-emerald-50 text-emerald-700' : 'border-slate-200 text-slate-400')
+    }, /*#__PURE__*/React.createElement(I, {
+      n: strict ? 'check-circle-2' : 'circle',
+      s: 16
+    }), " Lọc nghiêm ngặt đúng tên thuốc"), /*#__PURE__*/React.createElement("button", {
+      onClick: () => setAuto(!auto),
+      className: 'flex items-center gap-2 px-4 py-3 rounded-xl text-[11px] font-bold border-2 text-left ' + (auto ? 'border-emerald-400 bg-emerald-50 text-emerald-700' : 'border-slate-200 text-slate-400')
+    }, /*#__PURE__*/React.createElement(I, {
+      n: auto ? 'check-circle-2' : 'circle',
+      s: 16
+    }), " Tự tìm ngay khi thêm thuốc")), /*#__PURE__*/React.createElement("div", {
+      className: "border-t pt-6"
+    }, /*#__PURE__*/React.createElement("label", {
+      className: "lbl"
+    }, "Gemini API Key ", /*#__PURE__*/React.createElement("span", {
+      className: "text-slate-400 font-medium normal-case"
+    }, "(mỗi key 1 dòng — xoay vòng tự động)")), /*#__PURE__*/React.createElement("textarea", {
+      className: "inp h-24 font-mono text-xs",
+      value: g,
+      onChange: e => setG(e.target.value),
+      placeholder: "AIzaSy..."
+    }), /*#__PURE__*/React.createElement("p", {
+      className: "hint"
+    }, "Lấy miễn phí tại ", /*#__PURE__*/React.createElement("a", {
+      className: "text-red-600 font-bold",
+      href: "https://aistudio.google.com/apikey",
+      target: "_blank"
+    }, "aistudio.google.com/apikey"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+      className: "lbl"
+    }, "Remove.bg API Key ", /*#__PURE__*/React.createElement("span", {
+      className: "text-slate-400 font-medium normal-case"
+    }, "(mỗi key 1 dòng)")), /*#__PURE__*/React.createElement("textarea", {
+      className: "inp h-20 font-mono text-xs",
+      value: r,
+      onChange: e => setR(e.target.value)
+    }), /*#__PURE__*/React.createElement("p", {
+      className: "hint"
+    }, "Hết quota key này sẽ tự chuyển sang key kế tiếp.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+      className: "lbl"
+    }, "Nền sau khi tách"), /*#__PURE__*/React.createElement("div", {
+      className: "flex gap-2"
+    }, [['white', 'Nền trắng tuyệt đối'], ['transparent', 'Nền trong suốt (PNG)']].map(([v, t]) => /*#__PURE__*/React.createElement("button", {
+      key: v,
+      onClick: () => setBg(v),
+      className: 'flex-1 py-3 rounded-xl text-xs font-black border-2 transition ' + (bg === v ? 'border-red-500 bg-red-50 text-red-600' : 'border-slate-200 text-slate-500 hover:bg-slate-50')
+    }, t)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+      className: "lbl"
+    }, "Nguồn tìm ảnh (chạy song song)"), /*#__PURE__*/React.createElement("div", {
+      className: "grid grid-cols-2 gap-2"
+    }, SRC.map(([k, t]) => /*#__PURE__*/React.createElement("button", {
+      key: k,
+      onClick: () => setSrc(s => ({
+        ...s,
+        [k]: !s[k]
+      })),
+      className: 'flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-bold border-2 transition text-left ' + (src[k] ? 'border-emerald-400 bg-emerald-50 text-emerald-700' : 'border-slate-200 text-slate-400')
+    }, /*#__PURE__*/React.createElement(I, {
+      n: src[k] ? 'check-circle-2' : 'circle',
+      s: 16
+    }), " ", t)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+      className: "lbl"
+    }, "Kích thước ảnh tối thiểu: ", minSize, "px"), /*#__PURE__*/React.createElement("input", {
+      type: "range",
+      min: "0",
+      max: "600",
+      step: "25",
+      value: minSize,
+      onChange: e => setMinSize(+e.target.value),
+      className: "w-full accent-red-600"
+    }), /*#__PURE__*/React.createElement("p", {
+      className: "hint"
+    }, "Đặt về 0 nếu mạng chặn việc tải thử ảnh.")), /*#__PURE__*/React.createElement("div", {
+      className: "border-t pt-5"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center justify-between mb-3"
+    }, /*#__PURE__*/React.createElement("label", {
+      className: "lbl mb-0"
+    }, "Chẩn đoán kết nối"), /*#__PURE__*/React.createElement("button", {
+      onClick: runTest,
+      disabled: testing,
+      className: "btn-dark px-4 py-2"
+    }, testing ? 'ĐANG KIỂM TRA…' : 'KIỂM TRA NGAY')), /*#__PURE__*/React.createElement("p", {
+      className: "hint mb-2"
+    }, "Kiểm tra 8 proxy và 5 nguồn ảnh để biết mạng của bạn đang chặn cái gì."), test && /*#__PURE__*/React.createElement("div", {
+      className: "bg-slate-900 rounded-2xl p-4 space-y-1.5 max-h-64 overflow-auto scroll-thin"
+    }, test.length === 0 && /*#__PURE__*/React.createElement("div", {
+      className: "text-[10px] text-slate-400 font-bold"
+    }, "Đang chạy…"), test.map((t, i) => /*#__PURE__*/React.createElement("div", {
+      key: i,
+      className: "flex items-center gap-2 text-[10px] font-bold"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: 'w-2 h-2 rounded-full shrink-0 ' + (t.ok ? 'bg-emerald-400' : 'bg-rose-500')
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "text-slate-200 w-40 shrink-0 truncate"
+    }, t.name), /*#__PURE__*/React.createElement("span", {
+      className: 'flex-1 truncate ' + (t.ok ? 'text-emerald-400' : 'text-rose-400')
+    }, t.note))), !testing && test.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "pt-2 mt-2 border-t border-white/10 text-[10px] font-black text-slate-300"
+    }, test.filter(x => x.ok && x.name.indexOf('Proxy') === 0).length, " / 8 proxy hoạt động ·", ' ' + test.filter(x => x.ok && x.name.indexOf('Nguồn') === 0).length, " / 5 nguồn ảnh hoạt động")))), /*#__PURE__*/React.createElement("div", {
+      className: "px-7 py-5 border-t bg-slate-50 flex justify-between gap-3"
+    }, /*#__PURE__*/React.createElement("button", {
+      onClick: () => {
+        MIE.cacheClear();
+        pushToast('Đã xoá cache tìm kiếm', 'ok');
+      },
+      className: "px-5 py-3 rounded-xl text-xs font-black text-slate-500 hover:bg-slate-200"
+    }, "XOÁ CACHE"), /*#__PURE__*/React.createElement("div", {
+      className: "flex gap-3"
+    }, /*#__PURE__*/React.createElement("button", {
+      onClick: onClose,
+      className: "px-6 py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-200 text-sm"
+    }, "Huỷ"), /*#__PURE__*/React.createElement("button", {
+      onClick: () => {
+        onSave({
+          geminiKeys: g.split('\n').map(s => s.trim()).filter(Boolean),
+          removeBgKeys: r.split('\n').map(s => s.trim()).filter(Boolean),
+          serperKey: serper.trim(),
+          cseKey: cseKey.trim(),
+          cseCx: cseCx.trim(),
+          strict: strict,
+          autoSearch: auto,
+          bgColor: bg,
+          sources: src,
+          minSize: minSize
+        });
+        pushToast('Đã lưu cấu hình', 'ok');
+        onClose();
+      },
+      className: "px-8 py-3 rounded-xl font-black text-white bg-red-600 hover:bg-red-700 shadow-lg shadow-red-200 text-sm"
+    }, "LƯU LẠI")))));
+  }
+
+  /* ---------- CARD ---------- */
+  const Card = memo(function Card({
+    med,
+    img,
+    onUpdate,
+    onRemove,
+    onSearch,
+    onRemoveBg,
+    onDownload,
+    onZoom
+  }) {
+    const [url, setUrl] = useState(med.finalUrl || '');
+    useEffect(() => {
+      setUrl(med.finalUrl || '');
+    }, [med.finalUrl]);
+    useEffect(refreshIcons);
+    const shown = img || med.finalUrl;
+    const busy = med.status === 'searching' || med.status === 'processing';
+    const cands = med.candidates || [];
+    const gg = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(MIE.cleanName(med.name) + ' hộp thuốc');
+    return /*#__PURE__*/React.createElement("div", {
+      className: "bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "relative h-52 bg-[linear-gradient(45deg,#f1f5f9_25%,transparent_25%,transparent_75%,#f1f5f9_75%),linear-gradient(45deg,#f1f5f9_25%,transparent_25%,transparent_75%,#f1f5f9_75%)] bg-[length:18px_18px] bg-[position:0_0,9px_9px] flex items-center justify-center p-4"
+    }, shown ? /*#__PURE__*/React.createElement("img", {
+      src: shown,
+      referrerPolicy: "no-referrer",
+      alt: med.name,
+      onClick: () => onZoom(shown),
+      className: "max-h-full max-w-full object-contain cursor-zoom-in drop-shadow-lg"
+    }) : /*#__PURE__*/React.createElement("div", {
+      className: "text-slate-300 flex flex-col items-center gap-2"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "image",
+      s: 40
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "text-[10px] font-black uppercase tracking-widest"
+    }, "Chưa có ảnh")), busy && /*#__PURE__*/React.createElement("div", {
+      className: "absolute inset-0 bg-white/70 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2 z-10"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "spin"
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "text-[10px] font-black text-red-600 uppercase tracking-widest"
+    }, med.status === 'searching' ? 'Đang quét đa nguồn…' : 'Đang tách nền…'), med.log && /*#__PURE__*/React.createElement("span", {
+      className: "text-[9px] text-slate-400 font-bold px-4 text-center truncate max-w-full"
+    }, med.log)), med.cleaned && !busy && /*#__PURE__*/React.createElement("div", {
+      className: "absolute top-3 right-3 bg-emerald-500 text-white px-2.5 py-1 rounded-full text-[9px] font-black flex items-center gap-1 shadow"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "check",
+      s: 11
+    }), " ĐÃ TÁCH NỀN"), /*#__PURE__*/React.createElement("button", {
+      onClick: () => onRemove(med.id),
+      className: "absolute top-3 left-3 bg-white/90 text-slate-400 hover:text-rose-600 p-1.5 rounded-lg shadow opacity-0 group-hover:opacity-100 transition"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "trash-2",
+      s: 14
+    }))), /*#__PURE__*/React.createElement("div", {
+      className: "p-5 flex flex-col gap-3 flex-1"
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+      className: "font-black text-slate-800 text-sm leading-snug line-clamp-2",
+      title: med.name
+    }, med.name), /*#__PURE__*/React.createElement("p", {
+      className: "text-[10px] text-slate-400 font-bold mt-1 uppercase tracking-wide"
+    }, "🔎 ", MIE.cleanName(med.name))), med.error && /*#__PURE__*/React.createElement("div", {
+      className: "text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-100 px-3 py-2 rounded-lg"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-start gap-1.5"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "alert-circle",
+      s: 12
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "flex-1"
+    }, med.error)), (med.diag || []).length > 0 && /*#__PURE__*/React.createElement("button", {
+      onClick: () => onUpdate(med.id, {
+        showDiag: !med.showDiag
+      }),
+      className: "mt-1.5 text-[9px] font-black uppercase tracking-wider text-slate-500 hover:text-slate-800"
+    }, med.showDiag ? '▲ Ẩn chi tiết' : '▼ Xem chi tiết từng nguồn')), med.showDiag && (med.diag || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "bg-slate-900 rounded-xl p-3 space-y-1 max-h-40 overflow-auto scroll-thin"
+    }, med.diag.map((d, i) => /*#__PURE__*/React.createElement("div", {
+      key: i,
+      className: "flex items-center gap-2 text-[9px] font-bold"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: 'w-1.5 h-1.5 rounded-full shrink-0 ' + (d.err ? 'bg-rose-500' : d.kept ? 'bg-emerald-400' : 'bg-slate-500')
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "text-slate-300 w-20 shrink-0"
+    }, d.src), /*#__PURE__*/React.createElement("span", {
+      className: 'flex-1 truncate ' + (d.err ? 'text-rose-400' : 'text-slate-400')
+    }, d.err ? d.err : (d.found || 0) + ' tìm / ' + (d.kept || 0) + ' dùng được')))), cands.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "space-y-1.5"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center justify-between"
+    }, /*#__PURE__*/React.createElement("span", null, cands.length, " ảnh · ", /*#__PURE__*/React.createElement("span", {
+      className: "text-emerald-600"
+    }, cands.filter(c => c.rel >= 0.5).length, " khớp cao")), /*#__PURE__*/React.createElement("div", {
+      className: "flex gap-2"
+    }, /*#__PURE__*/React.createElement("button", {
+      onClick: () => onSearch(med.id, true),
+      className: "hover:text-red-600 flex items-center gap-1"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "refresh",
+      s: 10
+    }), " nới lỏng"), /*#__PURE__*/React.createElement("button", {
+      onClick: () => onUpdate(med.id, {
+        candidates: []
+      }),
+      className: "hover:text-slate-700"
+    }, "ẩn"))), /*#__PURE__*/React.createElement("div", {
+      className: "flex gap-1.5 overflow-x-auto pb-1 scroll-thin"
+    }, cands.map((c, i) => /*#__PURE__*/React.createElement("button", {
+      key: i,
+      onClick: () => onUpdate(med.id, {
+        finalUrl: c.url,
+        cleaned: false,
+        error: null
+      }),
+      title: (c.title ? c.title + '\n' : '') + c.w + '×' + c.h + ' • ' + c.src + (c.rel != null ? ' • khớp ' + Math.round(c.rel * 100) + '%' : ''),
+      className: 'relative shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition ' + (med.finalUrl === c.url ? 'border-red-500 ring-2 ring-red-200' : c.rel >= 0.5 ? 'border-emerald-200 hover:border-emerald-400' : 'border-slate-100 hover:border-slate-300')
+    }, /*#__PURE__*/React.createElement("img", {
+      src: c.url,
+      referrerPolicy: "no-referrer",
+      className: "w-full h-full object-contain bg-white",
+      onError: e => {
+        e.target.style.opacity = .15;
+      }
+    }), /*#__PURE__*/React.createElement("span", {
+      className: 'absolute bottom-0 inset-x-0 text-white text-[7px] font-bold py-0.5 ' + (c.ok === false ? 'bg-amber-500' : 'bg-slate-900/70')
+    }, c.ok === false ? 'chưa kiểm tra' : c.w + '×' + c.h))))), /*#__PURE__*/React.createElement("input", {
+      className: "inp text-[11px] py-2.5",
+      placeholder: "Hoặc dán link ảnh thủ công…",
+      value: url.startsWith('data:') ? '(ảnh đã xử lý)' : url,
+      onChange: e => setUrl(e.target.value),
+      onBlur: () => {
+        const t = url.trim();
+        if (t && !t.startsWith('(') && t !== med.finalUrl) onUpdate(med.id, {
+          finalUrl: t,
+          cleaned: false,
+          error: null
+        });
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      className: "grid grid-cols-2 gap-2 mt-auto pt-1"
+    }, /*#__PURE__*/React.createElement("button", {
+      onClick: () => onSearch(med.id),
+      disabled: busy,
+      className: "btn-main col-span-2"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "radar",
+      s: 15
+    }), " TÌM ẢNH TỰ ĐỘNG"), /*#__PURE__*/React.createElement("button", {
+      onClick: () => onRemoveBg(med.id),
+      disabled: busy || !med.finalUrl,
+      className: "btn-dark"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "eraser",
+      s: 14
+    }), " XOÁ NỀN"), /*#__PURE__*/React.createElement("button", {
+      onClick: () => onDownload(med.id),
+      disabled: !shown,
+      className: "btn-soft"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "download",
+      s: 14
+    }), " TẢI VỀ"), /*#__PURE__*/React.createElement("a", {
+      href: gg,
+      target: "_blank",
+      className: "btn-ghost col-span-2"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "search",
+      s: 12
+    }), " Tìm thủ công trên Google"))));
+  });
+
+  /* ---------- APP ---------- */
+  function App() {
+    const [meds, setMeds] = useState(() => {
+      try {
+        return JSON.parse(localStorage.getItem('mie.meds') || '[]');
+      } catch (e) {
+        return [];
+      }
+    });
+    const [imgs, setImgs] = useState({});
+    const [text, setText] = useState('');
+    const [cfg, setCfgState] = useState(MIE.cfg());
+    const [openSettings, setOpenSettings] = useState(false);
+    const [zoom, setZoom] = useState(null);
+    const [excel, setExcel] = useState(null);
+    const [col, setCol] = useState(null);
+    const [batch, setBatch] = useState(null);
+    const [q, setQ] = useState('');
+    const stopRef = useRef(false);
+    useEffect(() => {
+      MIE.IDB.all().then(setImgs);
+    }, []);
+    useEffect(() => {
+      const light = meds.map(m => ({
+        ...m,
+        finalUrl: (m.finalUrl || '').startsWith('data:') ? '' : m.finalUrl,
+        log: ''
+      }));
+      try {
+        localStorage.setItem('mie.meds', JSON.stringify(light));
+      } catch (e) {}
+    }, [meds]);
+    useEffect(refreshIcons);
+    const update = useCallback((id, patch) => {
+      setMeds(p => p.map(m => m.id === id ? {
+        ...m,
+        ...patch
+      } : m));
+    }, []);
+    const add = names => {
+      const items = names.map(n => String(n || '').trim()).filter(Boolean).map((n, i) => ({
+        id: Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
+        name: n,
+        status: 'idle',
+        candidates: []
+      }));
+      if (!items.length) return pushToast('Không có tên hợp lệ', 'err');
+      setMeds(p => [...p, ...items]);
+      pushToast('Đã thêm ' + items.length + ' sản phẩm', 'ok');
+      if (MIE.cfg().autoSearch !== false) {
+        setTimeout(() => autoRun(items.map(x => x.id)), 350);
+      }
+    };
+
+    /* ----- Excel ----- */
+    const onFile = e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      if (typeof XLSX === 'undefined') {
+        pushToast('Thư viện Excel chưa tải xong, thử lại sau 3 giây', 'err');
+        return;
+      }
+      const fr = new FileReader();
+      fr.onload = ev => {
+        try {
+          const wb = XLSX.read(ev.target.result, {
+            type: 'array'
+          });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const data = XLSX.utils.sheet_to_json(ws, {
+            header: 1
+          });
+          if (!data.length) throw new Error('empty');
+          // tự đoán cột tên thuốc
+          const head = (data[0] || []).map(x => MIE.noAccent(String(x || '')).toLowerCase());
+          let guess = head.findIndex(h => /ten|thuoc|san pham|product|name|hang hoa/.test(h));
+          setExcel(data);
+          setCol(guess >= 0 ? guess : null);
+        } catch (err) {
+          pushToast('Không đọc được file Excel', 'err');
+        }
+      };
+      fr.readAsArrayBuffer(f);
+      e.target.value = '';
+    };
+    const confirmCol = () => {
+      if (col === null) return;
+      add(excel.slice(1).map(r => r[col]).filter(v => v !== undefined && v !== null && String(v).trim()));
+      setExcel(null);
+      setCol(null);
+    };
+
+    /* ----- Tìm ảnh ----- */
+    const medsRef = useRef(meds);
+    useEffect(() => {
+      medsRef.current = meds;
+    }, [meds]);
+    const doSearch = useCallback(async (id, relax) => {
+      const m = medsRef.current.find(x => x.id === id);
+      if (!m) return;
+      update(id, {
+        status: 'searching',
+        error: null,
+        log: '',
+        candidates: relax ? m.candidates : [],
+        diag: []
+      });
+      const prevStrict = MIE.cfg().strict;
+      if (relax) MIE.setCfg({
+        strict: false
+      });
+      try {
+        const res = await MIE.findImages(m.name, {
+          noCache: !!relax,
+          onPartial: list => setMeds(p => p.map(x => x.id === id ? {
+            ...x,
+            candidates: list,
+            finalUrl: x.cleaned ? x.finalUrl : x.finalUrl || list[0] && list[0].url || ''
+          } : x)),
+          onDiag: d => update(id, {
+            diag: d
+          }),
+          onLog: t => update(id, {
+            log: t
+          })
+        });
+        if (!res.length) {
+          const d = (medsRef.current.find(x => x.id === id) || {}).diag || [];
+          const allProxyDead = d.length > 0 && d.every(x => x.err);
+          update(id, {
+            status: 'idle',
+            showDiag: true,
+            error: allProxyDead ? 'Mạng đang chặn toàn bộ proxy — bấm ⚙️ › KIỂM TRA KẾT NỐI để xem chi tiết.' : 'Không có ảnh nào. Thử rút gọn tên (chỉ giữ tên biệt dược).'
+          });
+        } else setMeds(p => p.map(x => x.id === id ? {
+          ...x,
+          status: 'done',
+          candidates: res,
+          log: '',
+          finalUrl: x.finalUrl || res[0].url
+        } : x));
+      } catch (e) {
+        update(id, {
+          status: 'idle',
+          error: e.message || 'Lỗi tìm kiếm',
+          showDiag: true
+        });
+      } finally {
+        if (relax) MIE.setCfg({
+          strict: prevStrict
+        });
+      }
+    }, [update]);
+    const autoRun = useCallback(async ids => {
+      stopRef.current = false;
+      setBatch({
+        total: ids.length,
+        done: 0,
+        label: 'Đang tìm ảnh'
+      });
+      let done = 0;
+      await MIE.pool(ids, MIE.cfg().concurrency || 4, async id => {
+        if (stopRef.current) return;
+        await doSearch(id);
+        done++;
+        setBatch(b => b && {
+          ...b,
+          done
+        });
+      });
+      setBatch(null);
+    }, [doSearch]);
+    const searchAll = async () => {
+      const list = meds.filter(m => !m.finalUrl);
+      if (!list.length) return pushToast('Tất cả đã có ảnh', 'ok');
+      await autoRun(list.map(m => m.id));
+      pushToast('Hoàn tất tìm ảnh hàng loạt', 'ok');
+    };
+
+    /* ----- Xoá nền ----- */
+    const doRemoveBg = useCallback(async id => {
+      const m = medsRef.current.find(x => x.id === id);
+      if (!m) return;
+      const src = m.finalUrl;
+      if (!src) return;
+      update(id, {
+        status: 'processing',
+        error: null,
+        log: 'remove.bg'
+      });
+      try {
+        let out;
+        try {
+          out = await MIE.removeBgApi(src, cfg.bgColor);
+        } catch (e) {
+          update(id, {
+            log: 'Dự phòng offline…'
+          });
+          out = await MIE.removeBgLocal(src, cfg.bgColor);
+          pushToast('remove.bg lỗi (' + e.message + ') → dùng chế độ offline', 'err');
+        }
+        await MIE.IDB.set(id, out);
+        setImgs(p => ({
+          ...p,
+          [id]: out
+        }));
+        update(id, {
+          status: 'done',
+          cleaned: true,
+          log: ''
+        });
+      } catch (e) {
+        update(id, {
+          status: 'idle',
+          error: 'Xoá nền thất bại: ' + (e.message || e)
+        });
+      }
+    }, [cfg, update]);
+    const removeBgAll = async () => {
+      const list = meds.filter(m => m.finalUrl && !m.cleaned);
+      if (!list.length) return pushToast('Không có ảnh cần xoá nền', 'ok');
+      stopRef.current = false;
+      setBatch({
+        total: list.length,
+        done: 0,
+        label: 'Đang tách nền'
+      });
+      let done = 0;
+      await MIE.pool(list, 2, async m => {
+        if (stopRef.current) return;
+        await doRemoveBg(m.id);
+        done++;
+        setBatch(b => b && {
+          ...b,
+          done
+        });
+      });
+      setBatch(null);
+      pushToast('Hoàn tất tách nền', 'ok');
+    };
+
+    /* ----- Tải về ----- */
+    const fileName = n => String(n).trim().replace(/[\/\\?%*:|"<>]/g, '').slice(0, 80);
+    const download = async id => {
+      const m = medsRef.current.find(x => x.id === id);
+      if (!m) return;
+      const src = m.finalUrl;
+      if (!src) return;
+      try {
+        const b64 = await MIE.toBase64(src);
+        const a = document.createElement('a');
+        a.href = b64;
+        a.download = fileName(m.name) + '.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (e) {
+        pushToast('Không tải được ảnh', 'err');
+      }
+    };
+    const downloadZip = async () => {
+      const list = meds.filter(m => imgs[m.id] || m.finalUrl);
+      if (!list.length) return pushToast('Chưa có ảnh nào', 'err');
+      if (typeof JSZip === 'undefined') return pushToast('Thư viện ZIP chưa tải xong, thử lại sau', 'err');
+      setBatch({
+        total: list.length,
+        done: 0,
+        label: 'Đang nén ZIP'
+      });
+      const zip = new JSZip();
+      let done = 0;
+      await MIE.pool(list, 4, async m => {
+        try {
+          const b64 = await MIE.toBase64(imgs[m.id] || m.finalUrl);
+          const ext = (b64.match(/^data:image\/(\w+)/) || [, 'png'])[1].replace('jpeg', 'jpg');
+          zip.file(fileName(m.name) + '.' + ext, b64.split(',')[1], {
+            base64: true
+          });
+        } catch (e) {}
+        done++;
+        setBatch(b => b && {
+          ...b,
+          done
+        });
+      });
+      const blob = await zip.generateAsync({
+        type: 'blob'
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'anh-thuoc-' + Date.now() + '.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setBatch(null);
+      pushToast('Đã tải ZIP', 'ok');
+    };
+    const exportExcel = () => {
+      if (typeof XLSX === 'undefined') return pushToast('Thư viện Excel chưa tải xong', 'err');
+      const rows = meds.map((m, i) => ({
+        'STT': i + 1,
+        'Tên sản phẩm': m.name,
+        'Từ khoá': MIE.cleanName(m.name),
+        'Link ảnh': (m.finalUrl || '').startsWith('data:') ? '(ảnh đã tách nền)' : m.finalUrl || '',
+        'Đã tách nền': m.cleaned ? 'x' : ''
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'ANH THUOC');
+      XLSX.writeFile(wb, 'danh-sach-anh-thuoc.xlsx');
+    };
+    const removeOne = async id => {
+      await MIE.IDB.del(id).catch(() => {});
+      setMeds(p => p.filter(m => m.id !== id));
+    };
+    const clearAll = async () => {
+      if (!confirm('Xoá toàn bộ danh sách và ảnh đã xử lý?')) return;
+      await MIE.IDB.clear().catch(() => {});
+      setMeds([]);
+      setImgs({});
+      localStorage.removeItem('mie.meds');
+    };
+    const hasApi = !!((cfg.serperKey || '').trim() || (cfg.cseKey || '').trim() && (cfg.cseCx || '').trim());
+    const visible = q ? meds.filter(m => MIE.noAccent(m.name).toLowerCase().includes(MIE.noAccent(q).toLowerCase())) : meds;
+    const stats = {
+      total: meds.length,
+      withImg: meds.filter(m => m.finalUrl).length,
+      cleaned: meds.filter(m => m.cleaned).length
+    };
+    return /*#__PURE__*/React.createElement("div", {
+      className: "min-h-screen"
+    }, /*#__PURE__*/React.createElement(Toasts, null), /*#__PURE__*/React.createElement(Settings, {
+      open: openSettings,
+      onClose: () => setOpenSettings(false),
+      cfg: cfg,
+      onSave: p => setCfgState(MIE.setCfg(p))
+    }), zoom && /*#__PURE__*/React.createElement("div", {
+      className: "fixed inset-0 z-[160] bg-slate-900/80 backdrop-blur flex items-center justify-center p-8",
+      onClick: () => setZoom(null)
+    }, /*#__PURE__*/React.createElement("img", {
+      src: zoom,
+      referrerPolicy: "no-referrer",
+      className: "max-h-full max-w-full object-contain rounded-2xl bg-white p-4"
+    })), excel && /*#__PURE__*/React.createElement("div", {
+      className: "fixed inset-0 z-[150] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "bg-white w-full max-w-5xl rounded-3xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "px-7 py-5 border-b bg-slate-50 flex justify-between items-center"
+    }, /*#__PURE__*/React.createElement("h3", {
+      className: "text-lg font-black text-slate-800"
+    }, "Chọn cột chứa tên thuốc"), /*#__PURE__*/React.createElement("button", {
+      onClick: () => {
+        setExcel(null);
+        setCol(null);
+      },
+      className: "text-slate-400"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "x",
+      s: 22
+    }))), /*#__PURE__*/React.createElement("div", {
+      className: "p-6 overflow-auto flex-1"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "overflow-x-auto border rounded-2xl"
+    }, /*#__PURE__*/React.createElement("table", {
+      className: "w-full text-xs whitespace-nowrap"
+    }, /*#__PURE__*/React.createElement("thead", {
+      className: "bg-slate-50"
+    }, /*#__PURE__*/React.createElement("tr", null, (excel[0] || []).map((h, i) => /*#__PURE__*/React.createElement("th", {
+      key: i,
+      className: "p-2 border-b border-r last:border-r-0"
+    }, /*#__PURE__*/React.createElement("button", {
+      onClick: () => setCol(i),
+      className: 'px-3 py-1.5 rounded-lg font-black text-[10px] ' + (col === i ? 'bg-red-600 text-white' : 'bg-white border text-slate-500 hover:bg-slate-100')
+    }, col === i ? '✓ ĐÃ CHỌN' : 'CHỌN'), /*#__PURE__*/React.createElement("div", {
+      className: "mt-1 text-[10px] font-bold text-slate-500 max-w-[160px] truncate"
+    }, String(h || '—')))))), /*#__PURE__*/React.createElement("tbody", {
+      className: "divide-y"
+    }, excel.slice(1, 7).map((r, ri) => /*#__PURE__*/React.createElement("tr", {
+      key: ri
+    }, (excel[0] || []).map((_, ci) => /*#__PURE__*/React.createElement("td", {
+      key: ci,
+      className: 'p-2 border-r last:border-r-0 max-w-[180px] truncate ' + (col === ci ? 'bg-red-50' : '')
+    }, r[ci] !== undefined ? String(r[ci]) : /*#__PURE__*/React.createElement("span", {
+      className: "text-slate-300"
+    }, "—"))))))))), /*#__PURE__*/React.createElement("div", {
+      className: "px-7 py-5 border-t bg-slate-50 flex justify-end gap-3"
+    }, /*#__PURE__*/React.createElement("button", {
+      onClick: () => {
+        setExcel(null);
+        setCol(null);
+      },
+      className: "px-6 py-3 rounded-xl font-bold text-slate-600 text-sm"
+    }, "Huỷ"), /*#__PURE__*/React.createElement("button", {
+      onClick: confirmCol,
+      disabled: col === null,
+      className: "px-8 py-3 rounded-xl font-black text-white bg-red-600 disabled:opacity-40 text-sm shadow-lg shadow-red-200"
+    }, "NẠP DANH SÁCH")))), /*#__PURE__*/React.createElement("nav", {
+      className: "sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "max-w-[1500px] mx-auto px-6 py-3.5 flex items-center justify-between gap-4"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center gap-3"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "bg-red-600 p-2.5 rounded-2xl text-white shadow-lg shadow-red-100"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "pill",
+      s: 22
+    })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", {
+      className: "text-lg font-black text-slate-900 leading-none tracking-tight"
+    }, "TÌM & DỰNG ẢNH THUỐC ", /*#__PURE__*/React.createElement("span", {
+      className: "text-red-600"
+    }, "PRO")), /*#__PURE__*/React.createElement("p", {
+      className: "text-[9px] font-black text-slate-400 uppercase tracking-[0.25em] mt-1"
+    }, "Multi-Source Engine • Gemini • Remove.bg"))), /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center gap-2"
+    }, meds.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "hidden lg:flex items-center gap-4 mr-2 text-[10px] font-black uppercase tracking-wider"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "text-slate-400"
+    }, stats.total, " SP"), /*#__PURE__*/React.createElement("span", {
+      className: "text-blue-600"
+    }, stats.withImg, " có ảnh"), /*#__PURE__*/React.createElement("span", {
+      className: "text-emerald-600"
+    }, stats.cleaned, " đã tách")), /*#__PURE__*/React.createElement("button", {
+      onClick: () => setOpenSettings(true),
+      className: "btn-icon",
+      title: "Cấu hình"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "settings",
+      s: 17
+    })), meds.length > 0 && /*#__PURE__*/React.createElement("button", {
+      onClick: clearAll,
+      className: "btn-icon hover:text-rose-600",
+      title: "Xoá tất cả"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "trash-2",
+      s: 17
+    })))), batch && /*#__PURE__*/React.createElement("div", {
+      className: "bg-slate-900 text-white px-6 py-2 flex items-center gap-4"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "spin-sm"
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "text-[11px] font-black uppercase tracking-widest"
+    }, batch.label, " ", batch.done, "/", batch.total), /*#__PURE__*/React.createElement("div", {
+      className: "flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "h-full bg-red-500 transition-all",
+      style: {
+        width: batch.done / batch.total * 100 + '%'
+      }
+    })), /*#__PURE__*/React.createElement("button", {
+      onClick: () => {
+        stopRef.current = true;
+      },
+      className: "text-[10px] font-black text-rose-300 hover:text-white"
+    }, "DỪNG"))), /*#__PURE__*/React.createElement("main", {
+      className: "max-w-[1500px] mx-auto px-6 py-8"
+    }, meds.length === 0 ? /*#__PURE__*/React.createElement("div", {
+      className: "max-w-4xl mx-auto py-10 space-y-10"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "text-center space-y-4"
+    }, /*#__PURE__*/React.createElement("button", {
+      onClick: () => setOpenSettings(true),
+      className: 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.2em] ' + (hasApi ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-100 text-amber-700 animate-pulse')
+    }, /*#__PURE__*/React.createElement(I, {
+      n: hasApi ? 'check-circle-2' : 'key',
+      s: 12
+    }), hasApi ? 'API tìm ảnh đã sẵn sàng' : 'Bấm để cấu hình API tìm ảnh chính xác'), /*#__PURE__*/React.createElement("h2", {
+      className: "text-5xl font-black text-slate-900 tracking-tight leading-tight"
+    }, "Tìm ảnh thuốc tự động", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
+      className: "text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-orange-500"
+    }, "& tách nền chuẩn studio")), /*#__PURE__*/React.createElement("p", {
+      className: "text-slate-500 font-medium max-w-2xl mx-auto text-sm leading-relaxed"
+    }, "Nhập tên thuốc hoặc tải Excel → hệ thống quét đồng thời Bing, DuckDuckGo, Google, Long Châu, Wikimedia và Gemini AI, tự lọc ảnh hỏng, xếp hạng theo độ phân giải rồi tách nền bằng remove.bg.")), /*#__PURE__*/React.createElement("div", {
+      className: "grid md:grid-cols-2 gap-6"
+    }, /*#__PURE__*/React.createElement("label", {
+      className: "group bg-white p-10 rounded-3xl border-2 border-dashed border-slate-200 hover:border-red-400 hover:bg-red-50/30 transition cursor-pointer text-center flex flex-col items-center justify-center gap-4"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "file",
+      accept: ".xlsx,.xls,.csv",
+      className: "hidden",
+      onChange: onFile
+    }), /*#__PURE__*/React.createElement("div", {
+      className: "bg-red-100 p-5 rounded-2xl text-red-600 group-hover:scale-110 transition"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "file-spreadsheet",
+      s: 38
+    })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+      className: "text-xl font-black text-slate-900"
+    }, "Tải file Excel"), /*#__PURE__*/React.createElement("p", {
+      className: "text-slate-400 text-xs font-bold mt-1"
+    }, "Tự động nhận diện cột tên thuốc"))), /*#__PURE__*/React.createElement("div", {
+      className: "bg-white p-8 rounded-3xl border border-slate-200 flex flex-col gap-4"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center gap-2 text-slate-800"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "list-plus",
+      s: 20
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "text-[11px] font-black uppercase tracking-widest"
+    }, "Nhập tay danh sách")), /*#__PURE__*/React.createElement("textarea", {
+      className: "inp flex-1 min-h-[150px] text-sm",
+      value: text,
+      onChange: e => setText(e.target.value),
+      placeholder: "Panadol Extra\nEfferalgan 500mg\nAugmentin 625mg"
+    }), /*#__PURE__*/React.createElement("button", {
+      onClick: () => {
+        add(text.split('\n'));
+        setText('');
+      },
+      disabled: !text.trim(),
+      className: "btn-main py-4 text-base"
+    }, "BẮT ĐẦU"))), /*#__PURE__*/React.createElement("div", {
+      className: "grid sm:grid-cols-3 gap-4"
+    }, [['radar', 'Quét song song', 'Bing · DDG · Google · Long Châu · Wikimedia · Gemini — hiển thị ảnh ngay khi có'], ['shield-check', 'Tự lọc ảnh hỏng', 'Kiểm tra tải thực tế, loại ảnh lỗi/quá nhỏ, xếp hạng theo độ nét'], ['database', 'Cache thông minh', 'Tên đã tìm sẽ ra kết quả tức thì ở lần sau']].map(([ic, t, d]) => /*#__PURE__*/React.createElement("div", {
+      key: t,
+      className: "bg-white p-5 rounded-2xl border border-slate-100"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "text-red-600 mb-2"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: ic,
+      s: 20
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "font-black text-slate-800 text-sm"
+    }, t), /*#__PURE__*/React.createElement("div", {
+      className: "text-[11px] text-slate-400 font-medium mt-1 leading-relaxed"
+    }, d))))) : /*#__PURE__*/React.createElement("div", {
+      className: "space-y-6"
+    }, !hasApi && /*#__PURE__*/React.createElement("div", {
+      className: "bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 flex items-center gap-4"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "text-amber-600"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "alert-circle",
+      s: 22
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "flex-1"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "font-black text-amber-800 text-xs uppercase tracking-wider"
+    }, "Chưa cấu hình API tìm ảnh"), /*#__PURE__*/React.createElement("div", {
+      className: "text-[11px] text-amber-700 font-medium mt-0.5"
+    }, "Đang chạy chế độ cào dự phòng — kết quả có thể sai thuốc. Thêm key Serper.dev (miễn phí 2.500 lượt) để tìm chính xác.")), /*#__PURE__*/React.createElement("button", {
+      onClick: () => setOpenSettings(true),
+      className: "btn-dark px-5"
+    }, "CẤU HÌNH NGAY")), /*#__PURE__*/React.createElement("div", {
+      className: "bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center gap-2"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "relative flex-1 min-w-[200px]"
+    }, /*#__PURE__*/React.createElement("input", {
+      className: "inp pl-10 py-2.5 text-sm",
+      placeholder: "Lọc theo tên…",
+      value: q,
+      onChange: e => setQ(e.target.value)
+    }), /*#__PURE__*/React.createElement("div", {
+      className: "absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "search",
+      s: 15
+    }))), /*#__PURE__*/React.createElement("button", {
+      onClick: searchAll,
+      className: "btn-main px-5"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "radar",
+      s: 15
+    }), " TÌM TẤT CẢ"), /*#__PURE__*/React.createElement("button", {
+      onClick: removeBgAll,
+      className: "btn-dark px-5"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "eraser",
+      s: 15
+    }), " TÁCH NỀN TẤT CẢ"), /*#__PURE__*/React.createElement("button", {
+      onClick: downloadZip,
+      className: "btn-soft px-5"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "folder-down",
+      s: 15
+    }), " TẢI ZIP"), /*#__PURE__*/React.createElement("button", {
+      onClick: exportExcel,
+      className: "btn-soft px-5"
+    }, /*#__PURE__*/React.createElement(I, {
+      n: "file-down",
+      s: 15
+    }), " XUẤT EXCEL"), /*#__PURE__*/React.createElement("label", {
+      className: "btn-soft px-5 cursor-pointer"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "file",
+      accept: ".xlsx,.xls,.csv",
+      className: "hidden",
+      onChange: onFile
+    }), /*#__PURE__*/React.createElement(I, {
+      n: "plus",
+      s: 15
+    }), " THÊM EXCEL")), /*#__PURE__*/React.createElement("div", {
+      className: "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+    }, visible.map(m => /*#__PURE__*/React.createElement("div", {
+      key: m.id,
+      className: "group"
+    }, /*#__PURE__*/React.createElement(Card, {
+      med: m,
+      img: imgs[m.id],
+      onUpdate: update,
+      onRemove: removeOne,
+      onSearch: doSearch,
+      onRemoveBg: doRemoveBg,
+      onDownload: download,
+      onZoom: setZoom
+    })))))), /*#__PURE__*/React.createElement("footer", {
+      className: "py-10 text-center border-t border-slate-100 bg-white mt-10"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "text-slate-300 text-[9px] font-black uppercase tracking-[0.5em]"
+    }, "IDECO • Med Image Studio Engine v2")));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));
+};
+/* ================= BOOT LOADER (đa CDN + báo lỗi rõ ràng) ================= */
+(function () {
+  var st = document.getElementById('boot-status');
+  var bar = document.getElementById('boot-bar');
+  var step = 0, TOTAL = 2;
+  function setStatus(t) { if (st) st.textContent = t; }
+  function tick() { step++; if (bar) bar.style.width = Math.min(100, step / TOTAL * 100) + '%'; }
+
+  function loadOne(url, timeout) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      var done = false;
+      var tm = setTimeout(function () { if (!done) { done = true; s.onload = s.onerror = null; try { s.remove(); } catch (e) { } rej(new Error('timeout')); } }, timeout || 11000);
+      s.src = url;
+      s.onload = function () { if (!done) { done = true; clearTimeout(tm); res(url); } };
+      s.onerror = function () { if (!done) { done = true; clearTimeout(tm); try { s.remove(); } catch (e) { } rej(new Error('error')); } };
+      document.head.appendChild(s);
+    });
+  }
+
+  /** thử lần lượt từng CDN cho tới khi được */
+  function loadAny(urls, name) {
+    var i = 0;
+    function next() {
+      if (i >= urls.length) return Promise.reject(new Error(name));
+      var u = urls[i++];
+      return loadOne(u).catch(next);
+    }
+    return next();
+  }
+
+  var CDN = {
+    react: [
+      'https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js',
+      'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js'
+    ],
+    reactDom: [
+      'https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js',
+      'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js'
+    ],
+    tailwind: [
+      'https://cdn.tailwindcss.com/3.4.16',
+      'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4/dist/index.global.js',
+      'https://cdn.tailwindcss.com'
+    ],
+    xlsx: [
+      'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+      'https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js'
+    ],
+    jszip: [
+      'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+      'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'
+    ]
+  };
+
+  function fail(msg) {
+    var r = document.getElementById('root');
+    r.innerHTML = '<div class="boot"><div style="font-size:44px">⚠️</div>' +
+      '<div style="font-weight:900;color:#dc2626;font-size:15px">KHÔNG TẢI ĐƯỢC THƯ VIỆN</div>' +
+      '<div style="font-size:12px;color:#64748b;max-width:460px;text-align:center;line-height:1.7">' + msg +
+      '<br><br>Nguyên nhân thường gặp: máy đang <b>không có internet</b>, hoặc mạng công ty chặn CDN.<br>' +
+      'Hãy kiểm tra kết nối rồi bấm nút bên dưới.</div>' +
+      '<button onclick="location.reload()" style="margin-top:8px;background:#dc2626;color:#fff;border:none;padding:12px 28px;border-radius:12px;font-weight:900;cursor:pointer">TẢI LẠI TRANG</button></div>';
+  }
+
+  window.addEventListener('error', function (e) {
+    if (window.__APP_STARTED) return;
+    console.error('Boot error:', e.message);
+  });
+
+  (async function boot() {
+    // Thư viện phụ: tải nền, không chặn khởi động
+    loadAny(CDN.tailwind, 'tailwind').catch(function () { console.warn('Tailwind lỗi - giao diện có thể bị vỡ'); });
+    loadAny(CDN.xlsx, 'xlsx').catch(function () { });
+    loadAny(CDN.jszip, 'jszip').catch(function () { });
+
+    try {
+      setStatus('Đang tải React…'); tick();
+      await loadAny(CDN.react, 'react');
+      setStatus('Đang tải React DOM…'); tick();
+      await loadAny(CDN.reactDom, 'react-dom');
+    } catch (e) {
+      return fail('Không tải được thư viện React từ cả 3 CDN dự phòng.');
+    }
+
+    setStatus('Khởi tạo giao diện…');
+    try {
+      window.__APP_STARTED = true;
+      window.__APP();
+    } catch (e) {
+      console.error(e);
+      fail('Lỗi khởi tạo ứng dụng: ' + (e && e.message ? e.message : e));
+    }
+  })();
+})();
+</script>
+</body>
+</html>
